@@ -18,7 +18,6 @@ app.add_middleware(
 )
 
 
-#A first Pydantic Model
 class StudentData(BaseModel):
     age                     : int = Field(..., ge=10, le=100)
     gender                  : Literal['Male', 'Female']
@@ -36,7 +35,6 @@ class StudentData(BaseModel):
 
 
 
-# Describe what we send back
 class PredictionResponse(BaseModel):
     predicted_mental_health_score:float
     #6.777777 -> float
@@ -46,7 +44,7 @@ class PredictionResponse(BaseModel):
 
 @app.get('/')
 def greet():
-    return {'Welcome to Sheryians AI School Guys'}
+    return {'Welcome to the mental health prediction API!'}
 
 
 @app.post('/predict', response_model=PredictionResponse) #6.77777
