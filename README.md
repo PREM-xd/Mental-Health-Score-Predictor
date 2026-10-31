@@ -1,9 +1,15 @@
-<<<<<<< HEAD
 # 🧠 Mental Health Score Predictor
 
 Mental Health Score Predictor is an interactive student-wellness experience that estimates a mental health score from social-media habits, academic context, lifestyle routines, and reported stress level.
 
 The project combines a polished static frontend with a FastAPI service that serves predictions from a persisted scikit-learn model.
+<img width="2880" height="1564" alt="image" src="https://github.com/user-attachments/assets/7dcce4f1-73fe-4834-94de-295ab1281d5c" />
+<img width="2880" height="1574" alt="image" src="https://github.com/user-attachments/assets/2b18f30d-b259-4a8f-be03-0389b6d6feac" />
+<img width="2880" height="1482" alt="image" src="https://github.com/user-attachments/assets/225312ea-1d71-4ddd-a113-2eed99b75263" />
+<img width="2880" height="1574" alt="image" src="https://github.com/user-attachments/assets/219d8f91-b227-4dac-9ee0-50ff4a72d1fd" />
+<img width="2880" height="1572" alt="image" src="https://github.com/user-attachments/assets/026d8b8c-ba84-497a-bce2-48d4a0459af3" />
+<img width="2880" height="1570" alt="image" src="https://github.com/user-attachments/assets/f8aa900e-2c8a-4aa2-9fbd-72098ab1992e" />
+<img width="2880" height="1572" alt="image" src="https://github.com/user-attachments/assets/2ef674b4-5904-4e64-979b-a0167f6348f4" />
 
 ## ✨ Features
 
