@@ -55,14 +55,18 @@ flowchart LR
 
 ```text
 .
-├── index.html
-├── style.css
-├── script.js
-├── main.py
-├── Mental_Health_Model.pkl
-├── Student Social Media And Mental Health Impact.csv
-├── ML_Project.ipynb
-└── requirements.txt
+├── backend/
+│   ├── main.py
+│   ├── Mental_Health_Model.pkl
+│   ├── Student Social Media And Mental Health Impact.csv
+│   ├── ML_Project.ipynb
+│   └── requirements.txt
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+├── .gitignore
+└── README.md
 ```
 
 ## 🚀 Getting Started
@@ -99,15 +103,15 @@ python -m venv .venv
 ### 3. Install Python dependencies
 
 ```bash
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 ```
 
 ### 4. Start the FastAPI backend
 
-Run this command from the project root so the API can load `Mental_Health_Model.pkl`:
+From the project root, start the backend with:
 
 ```bash
-uvicorn main:app --reload
+cd backend && uvicorn main:app --reload
 ```
 
 The API will be available at `http://127.0.0.1:8000`.
@@ -117,15 +121,15 @@ The API will be available at `http://127.0.0.1:8000`.
 
 ### 5. Serve the frontend
 
-In a second terminal, from the same project root:
+In a second terminal, from the project root, serve the frontend with:
 
 ```bash
-python3 -m http.server 5500
+cd frontend && python3 -m http.server 5500
 ```
 
 Open [http://127.0.0.1:5500](http://127.0.0.1:5500) in your browser. The frontend is configured to call the API at `http://127.0.0.1:8000`.
 
-> **Note:** The API currently enables permissive CORS for local frontend access. The prediction model and CSV file are already included in the repository; model training is documented in `ML_Project.ipynb`.
+> **Note:** The API currently enables permissive CORS for local frontend access. The prediction model and CSV file are already included in the repository; model training is documented in `backend/ML_Project.ipynb`.
 
 ## 🖼️ Preview
 
