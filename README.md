@@ -131,9 +131,6 @@ Open [http://127.0.0.1:5500](http://127.0.0.1:5500) in your browser. The fronten
 
 > **Note:** The API currently enables permissive CORS for local frontend access. The prediction model and CSV file are already included in the repository; model training is documented in `backend/ML_Project.ipynb`.
 
-## 🖼️ Preview
-
-> Screenshot placeholder — add a product screenshot or short demo GIF here when one is available.
 
 ## 🔭 Future Improvements
 
