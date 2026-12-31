@@ -6,7 +6,17 @@ The project also includes **Unfiltered**, an anonymous, peer-support discussion 
 
 > **Important:** A model score is informational only. It is not a diagnosis, clinical assessment, or substitute for professional care.
 
-## Features
+## Project Screenshots
+
+### Homepage
+<img width="1417" height="658" alt="Screenshot 2026-12-31 at 1 30 24 PM" src="https://github.com/user-attachments/assets/bf6e948c-3ee7-4a93-aaae-f5339e132d4e" />
+
+### Assessment Page
+<img width="1419" height="639" alt="Screenshot 2026-12-31 at 1 28 49 PM" src="https://github.com/user-attachments/assets/0a485d29-70e1-4bcf-a5da-b6cff2bfc4af" />
+
+### Unfiltered Community
+<img width="1418" height="659" alt="Screenshot 2026-12-31 at 1 29 14 PM" src="https://github.com/user-attachments/assets/2a57de4d-5542-4fba-8202-c162359109e8" />
+
 
 ### Student assessment
 
