@@ -1,66 +1,68 @@
-# 🧠 Mental Health Score Predictor
+# Mental Signal — Student Wellness Predictor
 
-Mental Health Score Predictor is an interactive student-wellness experience that estimates a mental health score from social-media habits, academic context, lifestyle routines, and reported stress level.
+Mental Signal is an experimental student-wellness web app. Its guided assessment uses self-reported demographic, academic, social-media, lifestyle, and stress information to request a prediction from a saved machine-learning model.
 
-The project combines a polished static frontend with a FastAPI service that serves predictions from a persisted scikit-learn model.
-<img width="2880" height="1564" alt="image" src="https://github.com/user-attachments/assets/7dcce4f1-73fe-4834-94de-295ab1281d5c" />
-<img width="2880" height="1574" alt="image" src="https://github.com/user-attachments/assets/2b18f30d-b259-4a8f-be03-0389b6d6feac" />
-<img width="2880" height="1482" alt="image" src="https://github.com/user-attachments/assets/225312ea-1d71-4ddd-a113-2eed99b75263" />
-<img width="2880" height="1574" alt="image" src="https://github.com/user-attachments/assets/219d8f91-b227-4dac-9ee0-50ff4a72d1fd" />
-<img width="2880" height="1572" alt="image" src="https://github.com/user-attachments/assets/026d8b8c-ba84-497a-bce2-48d4a0459af3" />
-<img width="2880" height="1570" alt="image" src="https://github.com/user-attachments/assets/f8aa900e-2c8a-4aa2-9fbd-72098ab1992e" />
-<img width="2880" height="1572" alt="image" src="https://github.com/user-attachments/assets/2ef674b4-5904-4e64-979b-a0167f6348f4" />
+The project also includes **Unfiltered**, an anonymous, peer-support discussion space. The frontend is static HTML, CSS, and JavaScript; a FastAPI backend serves predictions and community/account APIs.
 
-## ✨ Features
+> **Important:** A model score is informational only. It is not a diagnosis, clinical assessment, or substitute for professional care.
 
-- Collects student profile, academic, social-media, lifestyle, and stress inputs.
-- Validates input values in both the browser and the FastAPI request model.
-- Predicts a mental health score on a `0–10` style display.
-- Groups less common countries into an `Other` category for model input.
-- Presents result bands as **strained**, **balanced**, or **strong**.
-- Provides loading, validation-error, server-error, and retry states.
-- Includes a responsive, swipeable multi-step calculator interface.
-- Clearly labels results as informational and not a clinical assessment.
-- Includes **Unfiltered**, a public-read community with private accounts for anonymous posts, comments, votes, saved posts, and cross-device activity.
+## Features
 
-## 🧰 Tech Stack
+### Student assessment
 
-| Category | Technologies |
+- Guided, multi-step assessment with browser-side input checks and clear loading, error, retry, and result states.
+- Collects age, gender, country, academic level, social platform and purpose, daily usage/unlocks, study, activity, sleep, and reported stress.
+- Sends validated input to a FastAPI endpoint backed by a persisted scikit-learn pipeline.
+- Displays the predicted score on a 0–10 scale, with **strained**, **balanced**, and **strong** presentation bands.
+- Groups countries not represented in the model's common-country list into `Other`.
+
+### Unfiltered community
+
+- Public feed that can be read without an account; search posts and sort by latest, popular, or most discussed.
+- Private accounts allow members to post and comment anonymously, upvote or downvote, save posts, share post links, and manage their activity across devices.
+- Posts and comments show `Anonymous`; account email is not included in public responses.
+- Users can delete their own posts and comments and report posts or comments. Moderation endpoints are restricted by a server-side token.
+- Includes safety and privacy notices. Public content and hosting logs mean complete anonymity is not promised.
+
+## Technology
+
+| Area | Technologies |
 | --- | --- |
 | Frontend | HTML, CSS, vanilla JavaScript |
-| Backend | Python, FastAPI, Uvicorn, PyMongo |
-| Validation | Pydantic |
-| Data processing | pandas |
-| Machine learning | scikit-learn `RandomForestRegressor` pipeline |
-| Model persistence | joblib |
-| Community storage | MongoDB Atlas, PyMongo |
-| Authentication | Argon2 password hashing, HTTP-only sessions, CSRF protection |
-| Dataset | `Student Social Media And Mental Health Impact.csv` |
-| Training workflow | Jupyter Notebook (`ML_Project.ipynb`) |
-| External UI assets | Google Fonts |
+| API | Python, FastAPI, Uvicorn, Pydantic |
+| Persistence | MongoDB Atlas, PyMongo |
+| Authentication | Argon2 password hashing, HTTP-only session cookies, CSRF protection |
+| Prediction | pandas, scikit-learn `RandomForestRegressor` pipeline, joblib |
+| Model data and training | CSV dataset and Jupyter notebook |
 
-## 🏗️ Architecture
-
-The static frontend sends prediction requests to FastAPI, which validates the payload, prepares the model features with pandas, applies the saved preprocessing and regression pipeline, and returns a rounded prediction. Unfiltered uses that same FastAPI app. MongoDB stores account hashes and sessions privately, while public posts and comments always serialize their authors as `Anonymous`.
+## Architecture
 
 ```mermaid
 flowchart LR
-    U[Student] --> F[Static frontend<br/>index.html, style.css, script.js]
-    F -->|POST /predict| A[FastAPI service<br/>main.py]
-    A --> V[Pydantic validation]
-    V --> P[Feature preparation<br/>pandas + country grouping]
-    P --> M[Saved scikit-learn model<br/>Mental_Health_Model.pkl]
-    M --> R[Predicted mental health score]
-    R --> F
+    Browser[Static frontend]
+    API[FastAPI application]
+    Prediction[Prediction endpoint]
+    Model[Persisted scikit-learn pipeline]
+    Community[Account and Unfiltered APIs]
+    Mongo[(MongoDB MentalWell database)]
+
+    Browser -->|POST /predict| Prediction
+    Prediction --> Model
+    Model --> Prediction
+    Prediction --> Browser
+    Browser -->|Account and community requests| Community
+    Community --> Mongo
 ```
 
-### Project Structure
+The predictor can run without MongoDB. Community and account features need a configured MongoDB database. The API initializes the required collections and indexes when storage is reachable.
+
+## Repository layout
 
 ```text
 .
 ├── backend/
-│   ├── main.py
 │   ├── auth.py
+│   ├── main.py
 │   ├── unfiltered.py
 │   ├── Mental_Health_Model.pkl
 │   ├── Student Social Media And Mental Health Impact.csv
@@ -73,128 +75,143 @@ flowchart LR
 │   ├── auth.html
 │   ├── activity.html
 │   ├── unfiltered.html
-│   ├── style.css
-│   ├── auth.css
-│   ├── unfiltered.css
+│   ├── script.js
 │   ├── auth-client.js
 │   ├── auth.js
 │   ├── activity.js
-│   ├── script.js
-│   └── unfiltered.js
+│   ├── unfiltered.js
+│   ├── navigation.js
+│   ├── style.css
+│   ├── auth.css
+│   ├── unfiltered.css
+│   └── hidden-pattern-hero.svg
 ├── .gitignore
 └── README.md
 ```
 
-## 🚀 Getting Started
+## Run locally
 
 ### Prerequisites
 
 - Python 3
-- A modern web browser
 - `pip`
+- A modern browser
+- MongoDB Atlas (only for account and Unfiltered features)
 
-### 1. Clone the repository
+### 1. Clone the repository and create a virtual environment
 
 ```bash
 git clone https://github.com/PREM-xd/Mental-Health-Score-Predictor.git
 cd Mental-Health-Score-Predictor
-```
-
-### 2. Create and activate a virtual environment
-
-macOS/Linux:
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Windows PowerShell:
+On Windows PowerShell, create and activate the environment with:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. Install Python dependencies
+### 2. Install backend dependencies
+
+From the repository root:
 
 ```bash
 pip install -r backend/requirements.txt
 ```
 
-### 4. Configure MongoDB and authentication
+### 3. Configure community storage (optional)
 
-The predictor can run without MongoDB. Unfiltered requires MongoDB Atlas for accounts, sessions, posts, comments, votes, saved posts, and reports.
+The prediction endpoint does not require MongoDB. To enable registration, login, and Unfiltered:
 
-1. Copy the sample configuration:
+1. Copy `backend/.env.example` to `backend/.env`.
+2. Set `MONGODB_URI` to your MongoDB Atlas connection string. The application uses the `MentalWell` database. Ensure the database user has read/write access and the backend host is allowed by your Atlas network settings.
+3. Generate and set a private `AUTH_CSRF_SECRET`, for example:
 
    ```bash
-   cp backend/.env.example backend/.env
+   python -c 'import secrets; print(secrets.token_urlsafe(48))'
    ```
 
-2. Set `MONGODB_URI` locally to the Atlas connection string for the existing `MentalWell` database. Percent-encode special characters in the password as required by MongoDB. Never paste the URI into frontend code or commit it.
-3. Generate `AUTH_CSRF_SECRET` with `python -c 'import secrets; print(secrets.token_urlsafe(48))'` and set it in `backend/.env`. Keep it private and stable across backend workers.
-4. Generate `UNFILTERED_MODERATION_TOKEN` with `python -c 'import secrets; print(secrets.token_urlsafe(32))'`. Keep it private; it is for trusted moderation API use only.
-5. For local HTTP development, use `AUTH_COOKIE_SECURE=false`. Set `AUTH_COOKIE_SECURE=true` when serving the API over HTTPS. Keep `CORS_ORIGINS` restricted to exact frontend origins.
-6. In Atlas, allow network access from the machine or server running the backend and confirm the database user has read/write access. The API creates required collections and indexes when storage is reachable.
+4. Generate and set a private `UNFILTERED_MODERATION_TOKEN`:
 
-Never commit `backend/.env` or paste credentials into source code. The local `.env` file is ignored by Git. Visitors can read discussions without an account; posting, commenting, voting, saving, and managing activity require login. Public contributions always display as Anonymous, but are internally linked to the account that created them so activity can be managed across devices. Account email is never included in public responses. Existing posts/comments created before accounts were added remain public and anonymous; because they have no account owner, they cannot be assigned to a new account. Hosting infrastructure may retain technical logs, so complete anonymity is not promised.
+   ```bash
+   python -c 'import secrets; print(secrets.token_urlsafe(32))'
+   ```
 
-The community is peer support, is not monitored continuously, and is not a substitute for professional care. For immediate danger, contact local emergency services; people in the U.S. and its territories can call or text 988, and others can find a local crisis line at [findahelpline.com](https://findahelpline.com/).
+5. For local HTTP, keep `AUTH_COOKIE_SECURE=false`. Set it to `true` when serving the API over HTTPS. Restrict `CORS_ORIGINS` to the exact frontend origins you use.
 
-No email verification or password-reset service is configured. The current rate limiter is process-local; use shared rate limiting and monitoring before running multiple production workers.
+Do not commit `backend/.env` or expose its values in frontend code. Keep the CSRF secret stable across backend workers. Moderation uses the token in the `X-Moderation-Token` header and is intended for trusted server-side use.
 
-### 5. Start the FastAPI backend
+### 4. Start the API
 
-From the project root, start the backend with:
+In one terminal, from the repository root:
 
 ```bash
-cd backend && uvicorn main:app --reload
+cd backend
+uvicorn main:app --reload
 ```
 
-The API will be available at `http://127.0.0.1:8000`.
+The API is available at `http://127.0.0.1:8000`. Interactive API documentation is available at `http://127.0.0.1:8000/docs`.
 
-- `GET /` — health-style welcome response
-- `POST /predict` — validates student data and returns `predicted_mental_health_score`
-- `/api/auth/register`, `/login`, `/logout`, `/me` — account and session actions
-- `GET /api/unfiltered/posts` — public feed, searchable and sortable without login
-- `/api/unfiltered/posts`, `/comments`, `/votes`, `/saved` — account-protected community actions
-- `/api/unfiltered/activity` — authenticated account's posts, comments, votes, and saved posts
-- `/api/unfiltered/reports` and `/moderation/*` — reporting and restricted moderation
+### 5. Serve the frontend
 
-### 6. Serve the frontend
-
-In a second terminal, from the project root, serve the frontend with:
+In another terminal, from the repository root:
 
 ```bash
-cd frontend && python3 -m http.server 5500
+cd frontend
+python3 -m http.server 5500
 ```
 
-Open [http://127.0.0.1:5500](http://127.0.0.1:5500) for the predictor or [http://127.0.0.1:5500/unfiltered.html](http://127.0.0.1:5500/unfiltered.html) for Unfiltered. Registration/login are at [http://127.0.0.1:5500/auth.html](http://127.0.0.1:5500/auth.html), and authenticated activity is at [http://127.0.0.1:5500/activity.html](http://127.0.0.1:5500/activity.html). The frontend calls the API at `http://127.0.0.1:8000`.
+Visit:
 
-To use a different API origin, define `window.MENTALWELL_API_BASE` before loading `auth-client.js`.
+- Predictor: <http://127.0.0.1:5500/>
+- Unfiltered: <http://127.0.0.1:5500/unfiltered.html>
+- Login and registration: <http://127.0.0.1:5500/auth.html>
+- Signed-in activity: <http://127.0.0.1:5500/activity.html>
 
-> **Note:** The prediction model and CSV file are already included in the repository; model training is documented in `backend/ML_Project.ipynb`.
+The prediction page currently sends requests to `http://127.0.0.1:8000`. Account and community requests use the same host as the frontend on port `8000` by default; they can be pointed to another API origin by setting `window.MENTALWELL_API_BASE` before loading `auth-client.js`.
 
-Optional API tests (from the repository root):
+## API overview
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/` | Basic API welcome response |
+| `POST` | `/predict` | Validate assessment input and return `predicted_mental_health_score` |
+| `GET` | `/api/auth/csrf` | Issue a CSRF token |
+| `POST` | `/api/auth/register` | Create an account and session |
+| `POST` | `/api/auth/login` | Sign in |
+| `POST` | `/api/auth/logout` | End the current session |
+| `GET` | `/api/auth/me` | Check authentication state |
+| `GET` | `/api/unfiltered/posts` | Public feed; supports search and sorting |
+| `GET` | `/api/unfiltered/posts/{post_id}` | Retrieve a visible post |
+| `POST` | `/api/unfiltered/posts` | Create a post (login required) |
+| `POST` | `/api/unfiltered/posts/{post_id}/comments` | Add a comment (login required) |
+| `PUT` / `DELETE` | `/api/unfiltered/posts/{post_id}/votes/{vote_type}` | Add or remove a vote (login required) |
+| `PUT` / `DELETE` | `/api/unfiltered/posts/{post_id}/saved` | Save or unsave a post (login required) |
+| `GET` | `/api/unfiltered/activity` | View your posts, comments, votes, and saved posts |
+| `POST` | `/api/unfiltered/reports` | Report a post or comment |
+| `GET`, `PATCH` | `/api/unfiltered/moderation/*` | Restricted moderation actions |
+
+All state-changing account and community requests require CSRF protection. Community write actions and account activity require login; reading visible posts does not.
+
+## Tests
+
+The community API tests use pytest and httpx. Install the test dependencies if needed, then run from the repository root:
 
 ```bash
 pip install pytest httpx
 python -m pytest backend/test_unfiltered.py -q
 ```
 
+The included model, source dataset, and model-training notebook are in `backend/`; model training is documented in `backend/ML_Project.ipynb`.
 
-## 🔭 Future Improvements
+## Privacy, safety, and limitations
 
-- Add browser-driven end-to-end tests for registration, popup sign-in, and protected community actions.
-- Configure the API origin through deployment-provided frontend settings or a same-origin reverse proxy.
-- Add email verification and password reset after configuring a transactional email service.
-- Replace process-local rate limits with a shared production rate limiter.
-- Add a reproducible training script and model evaluation report.
-- Add model versioning and a documented data/model refresh workflow.
-- Improve accessibility with stronger keyboard navigation, semantic form feedback, and screen-reader testing.
-- Add deployment configuration for serving the frontend and API together.
-
-## ⚠️ Disclaimer
-
-This project provides an informational machine-learning prediction based on submitted inputs. It is not a medical or clinical assessment.
+- Contributions display publicly as `Anonymous`, but are associated with a private account so the user can manage them. Account email is not returned with public posts or comments.
+- Public content can be read without logging in. Avoid sharing names or other identifying details. Hosting infrastructure may retain technical logs.
+- Account email verification and password reset are not configured.
+- Rate limiting is process-local; a multi-worker production deployment should use shared rate limiting and appropriate monitoring.
+- Unfiltered is a peer-support space, is not continuously monitored, and is not a substitute for professional care. If there is immediate danger, contact local emergency services. In the U.S. and its territories, call or text [988](https://988lifeline.org/); elsewhere, find a local crisis line at [findahelpline.com](https://findahelpline.com/).
+- Mental Signal's predicted score is based on submitted inputs and the included model. It must not be used to diagnose or make clinical decisions.
