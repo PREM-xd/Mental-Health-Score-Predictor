@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View your private MentalWell community activity.">
+    <title>My Activity | Mental Signal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="unfiltered.css">
+    <link rel="stylesheet" href="auth.css">
+</head>
+<body class="unfiltered-body activity-body">
+    <div class="grain" aria-hidden="true"></div>
+    <svg class="activity-leaves" viewBox="0 0 160 280" aria-hidden="true">
+        <path class="leaf-stem" d="M6 279C20 224 46 176 77 130c24-35 47-73 63-126"></path>
+        <path d="M30 230c-20-9-28-25-24-45 19 8 29 22 24 45Z"></path>
+        <path d="M39 214c0-22 12-36 33-41 0 20-11 34-33 41Z"></path>
+        <path d="M52 183c-21-10-28-27-23-47 20 8 29 24 23 47Z"></path>
+        <path d="M66 159c1-22 14-35 35-39-1 20-13 34-35 39Z"></path>
+        <path d="M82 130c-19-12-24-29-17-48 18 10 25 27 17 48Z"></path>
+        <path d="M98 104c4-21 19-32 40-32-4 20-18 31-40 32Z"></path>
+        <path d="M111 77c-16-15-17-33-6-50 15 13 19 30 6 50Z"></path>
+    </svg>
+    <header class="nav site-nav">
+        <a href="index.html#hero" class="brand" aria-label="Mental Signal home">
+            <span class="brand-wave" aria-hidden="true">∿</span>
+            <span>MENTAL<br>SIGNAL</span>
+        </a>
+        <nav class="primary-nav" aria-label="Main navigation">
+            <a href="index.html#hero">Home</a>
+            <a href="index.html#calculator">Assessment</a>
+            <a class="is-active" href="unfiltered.html">Unfiltered</a>
+        </nav>
+        <nav class="account-nav" data-auth-nav aria-label="Account">
+            <div class="account-nav-group" data-auth-guest>
+                <a class="account-link" href="auth.html?mode=login">Login</a>
+                <a class="account-link account-link-primary" href="auth.html?mode=register">Register</a>
+            </div>
+            <div class="account-nav-group" data-auth-user hidden>
+                <a class="account-link" href="activity.html" aria-current="page">My Activity</a>
+                <span class="account-identity">Anonymous account</span>
+                <button class="account-link account-logout" type="button" data-auth-logout>Logout</button>
+            </div>
+        </nav>
+    </header>
+    <main class="community-shell activity-shell">
+        <p class="community-eyebrow">PRIVATE / ACCOUNT ACTIVITY</p>
+        <h1 class="activity-title">My Activity<span>.</span></h1>
+        <p class="community-tagline">Your community history, available across devices.</p>
+        <p id="activity-status" class="community-status" role="status" aria-live="polite">Loading your activity...</p>
+        <div id="activity-content" class="activity-content"></div>
+    </main>
+    <p class="auth-nav-status" data-auth-status role="status" hidden></p>
+    <script src="auth-client.js"></script>
+    <script src="activity.js"></script>
+</body>
+</html>

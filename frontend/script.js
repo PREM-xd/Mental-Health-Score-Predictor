@@ -26,6 +26,7 @@
   const stateLoading = document.getElementById("state-loading");
   const stateResult = document.getElementById("state-result");
   const stateError = document.getElementById("state-error");
+  const resultPanel = document.getElementById("result-panel");
 
   const scoreNumberEl = document.getElementById("score-number");
   const scoreBandEl = document.getElementById("score-band");
@@ -37,118 +38,22 @@
 
   const stressInput = document.getElementById("stress_level");
 
-
   if (!form) {
     console.error("Prediction form (#predict-form) not found.");
     return;
   }
 
 
-  // =========================================================
-  // HORIZONTAL TRACK NAVIGATION
-  // =========================================================
-
-  function setupHorizontalTrack({ trackId, panelSelector, leftId, rightId }) {
-    const track = document.getElementById(trackId);
-    const panels = track ? [...track.querySelectorAll(panelSelector)] : [];
-    const left = document.getElementById(leftId);
-    const right = document.getElementById(rightId);
-    let index = 0;
-    let wheelLocked = false;
-    let pointerStart = null;
-
-    if (!track || panels.length === 0) return () => {};
-
-    track.tabIndex = 0;
-
-    function moveTo(nextIndex) {
-      index = Math.max(0, Math.min(nextIndex, panels.length - 1));
-      track.style.transform = `translateX(-${index * 100}vw)`;
-      if (left) left.disabled = index === 0;
-      if (right) right.disabled = index === panels.length - 1;
-    }
-
-    left?.addEventListener("click", () => moveTo(index - 1));
-    right?.addEventListener("click", () => moveTo(index + 1));
-
-    track.addEventListener("wheel", (event) => {
-      const horizontal = Math.abs(event.deltaX);
-      const vertical = Math.abs(event.deltaY);
-
-      if (horizontal <= vertical || horizontal < 12) return;
-
-      event.preventDefault();
-      if (wheelLocked) return;
-
-      wheelLocked = true;
-      moveTo(index + (event.deltaX > 0 ? 1 : -1));
-      window.setTimeout(() => {
-        wheelLocked = false;
-      }, 650);
-    }, { passive: false });
-
-    track.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "mouse") return;
-      pointerStart = { x: event.clientX, y: event.clientY };
-    });
-
-    track.addEventListener("pointerup", (event) => {
-      if (!pointerStart) return;
-
-      const deltaX = event.clientX - pointerStart.x;
-      const deltaY = event.clientY - pointerStart.y;
-
-      if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        moveTo(index + (deltaX < 0 ? 1 : -1));
-      }
-
-      pointerStart = null;
-    });
-
-    track.addEventListener("pointercancel", () => {
-      pointerStart = null;
-    });
-
-    track.addEventListener("keydown", (event) => {
-      const tag = event.target?.tagName;
-      if (["INPUT", "SELECT", "TEXTAREA"].includes(tag)) return;
-      if (event.key === "ArrowRight") moveTo(index + 1);
-      if (event.key === "ArrowLeft") moveTo(index - 1);
-    });
-
-    moveTo(0);
-    return moveTo;
-  }
-
-  const moveToExperience = setupHorizontalTrack({
-    trackId: "experience-track",
-    panelSelector: ".experience-panel",
-    leftId: "experience-left",
-    rightId: "experience-right",
-  });
-
-  const moveToCalculator = setupHorizontalTrack({
-    trackId: "predict-form",
-    panelSelector: ".calc-panel",
-    leftId: "calc-left",
-    rightId: "calc-right",
-  });
-
   const calculatorPanels = [
     ...document.querySelectorAll("#predict-form .calc-panel")
   ];
 
-  document.querySelectorAll(".next-calc").forEach((button) => {
-    button.addEventListener("click", () => {
-      const nextIndex = Number(button.dataset.next);
-      if (Number.isFinite(nextIndex)) moveToCalculator(nextIndex);
+  function scrollToCalculatorPanel(index) {
+    calculatorPanels[index]?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
     });
-  });
-
-  document.querySelectorAll(".continue-button").forEach((button) => {
-    button.addEventListener("click", () => moveToExperience(1));
-  });
-
+  }
 
   // =========================================================
   // CUSTOM SELECT BUTTONS
@@ -616,6 +521,10 @@
 
   function showState(stateName) {
 
+    if (resultPanel) {
+      resultPanel.hidden = stateName === "idle";
+    }
+
     const states = [
 
       stateIdle,
@@ -778,18 +687,7 @@
     showState("result");
 
 
-    // =====================================================
-    // IMPORTANT:
-    // Automatically move to RESULT PANEL
-    // =====================================================
-
-    setTimeout(() => {
-
-      moveToCalculator(
-        calculatorPanels.length - 1
-      );
-
-    }, 150);
+    scrollToCalculatorPanel(calculatorPanels.length - 1);
 
   }
 
@@ -914,36 +812,18 @@
         );
 
 
-        // Move to the first panel containing an error
         const firstErrorInput =
           errors[0]?.[0];
 
 
         if (firstErrorInput) {
 
-          const errorPanel =
-            firstErrorInput.closest(
-              ".calc-panel"
-            );
-
-
-          if (errorPanel) {
-
-            const panelIndex =
-              calculatorPanels.indexOf(
-                errorPanel
-              );
-
-
-            if (panelIndex >= 0) {
-
-              moveToCalculator(
-                panelIndex
-              );
-
-            }
-
-          }
+          firstErrorInput
+            .closest(".calc-panel")
+            ?.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
 
 
           if (
@@ -951,11 +831,7 @@
             "function"
           ) {
 
-            setTimeout(() => {
-
-              firstErrorInput.focus();
-
-            }, 300);
+            firstErrorInput.focus({ preventScroll: true });
 
           }
 
@@ -979,13 +855,8 @@
       }
 
 
-      // Go to result panel while processing
       showState("loading");
-
-
-      moveToCalculator(
-        calculatorPanels.length - 1
-      );
+      scrollToCalculatorPanel(calculatorPanels.length - 1);
 
 
       try {
@@ -1173,7 +1044,10 @@
 
       clearAllErrors();
 
-      moveToCalculator(0);
+      calculatorPanels[0]?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
 
     }
   );
@@ -1187,7 +1061,10 @@
 
       clearAllErrors();
 
-      moveToCalculator(0);
+      calculatorPanels[0]?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
 
     }
   );
