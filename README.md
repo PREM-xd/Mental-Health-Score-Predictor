@@ -53,6 +53,11 @@ flowchart LR
     Browser -->|Account and community requests| Community
     Community --> Mongo
 ```
+Mental Signal uses a static frontend and a Python FastAPI backend. When someone completes the assessment, the frontend sends their answers to the /predict API. FastAPI validates the input, prepares the model features, and passes them to a previously trained scikit-learn pipeline saved in the project. The API returns the predicted score to the browser for display.
+
+The same FastAPI application also provides account and Unfiltered community APIs. Those use MongoDB to store community and account-related data. Public posts appear anonymously, while private accounts let users manage their own posts, comments, votes, and saved posts. The prediction feature can run without MongoDB, but the account and community features need it.
+
+The browser never connects directly to the model or database; FastAPI is the server-side layer that handles requests, validation, and data access. The score is informational and is not a clinical diagnosis.
 
 The predictor can run without MongoDB. Community and account features need a configured MongoDB database. The API initializes the required collections and indexes when storage is reachable.
 
